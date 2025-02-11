@@ -2,7 +2,7 @@ _target_: models.uncertainty.dist_match.dist_match.DistMatch
 update_nodes: true
 past_window_len: 100
 match_method: ks
-match_threshold: 0.5
+match_threshold: 0.25
 alpha: 0.1
 beta_calc_bins: 10
 input_mode: normal
