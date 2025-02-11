@@ -1,16 +1,10 @@
-import math
 from pathlib import Path
-from functools import partial
 from typing import Optional, List
 
-import torch
 from torch import nn
-from torch.optim import AdamW
-from torch.utils.data import DataLoader
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
-from loader.dataset import ContrastiveDataset
 from models.forcast.forcast_base import PredictionOutputType, FCPredictionData
 from models.uncertainty.pi_base import (
     PIModel,
@@ -19,13 +13,11 @@ from models.uncertainty.pi_base import (
     PICalibData,
     PICalibArtifacts,
 )
-from models.uncertainty.dist_match.utils import match_ks_raw
+from models.uncertainty.dist_match.utils import match_ks_raw, match_rand, match_mi
 from models.uncertainty.dist_match.tree import DistMatchQRF
-from models.uncertainty.dist_match.matcher.model import MutualInformation
-from models.uncertainty.dist_match.matcher.trainer import MITrainer
 from models.uncertainty.dist_match.mask_cache import MaskCacheManager
 
-from utils.calc_np import calc_cqr_score, calc_cqr_Q, calc_residuals
+from utils.calc_np import calc_residuals
 
 
 class DistMatch(PIModel):
@@ -45,6 +37,7 @@ class DistMatch(PIModel):
         self._set_matcher(kwargs.get("match_method", "ks"))
         self._matcher_trainable = False
         self._n_train_samples = None
+        self._data_mode = kwargs.get("data_mode", "error")
         self._input_mode = kwargs.get("input_mode", "normal")
 
     def _match(self, x1, x2) -> bool:
@@ -57,7 +50,9 @@ class DistMatch(PIModel):
             case "ks":
                 self._matcher = match_ks_raw
             case "mi":
-                self._matcher = None
+                self._matcher = match_mi
+            case "rand":
+                self._matcher = match_rand
             case _:
                 raise NotImplemented(f"Matcher {method} is not implemented")
 
@@ -104,23 +99,29 @@ class DistMatch(PIModel):
             ),
             retrieve_tensor=False,
         ).point
-        eps_reg_train = calc_residuals(y_hat=Y_hat, y=Y_reg_train.numpy())
+
+        eps_reg_train = calc_residuals(
+            y_hat=Y_hat.squeeze(), y=Y_reg_train.numpy().squeeze()
+        )[:, None]
         calib_artifacts.fc_Y_hat = Y_hat
         calib_artifacts.eps = eps_reg_train
         self._calib_eps_last = eps_reg_train
         # Split Calib Residuals in Moving windows of stepwise y predictions
 
         eps_reg_train = eps_reg_train.squeeze()
-        eps_windowed_x = sliding_window_view(
-            eps_reg_train, window_shape=self._past_window_len
-        )
-        eps_windowed_y = eps_reg_train[self._past_window_len :]
+        if self._data_mode == "error":
+            X_reg = sliding_window_view(
+                eps_reg_train, window_shape=self._past_window_len
+            )
+            X_reg = X_reg[:-1, ..., None]
+        else:
+            X_reg = sliding_window_view(
+                X_reg_train, window_shape=self._past_window_len, axis=-2
+            ).swapaxes(-1, -2)
+            X_reg = X_reg[:-1, ...]
+        Y_reg = eps_reg_train[self._past_window_len :]
 
-        # Train Regressor(s)
-        X_reg = eps_windowed_x[:-1, ..., None]
-        if self._matcher_method == "mi":
-            self._load_matcher(ts_id=ts_id, data=(X_reg, eps_windowed_y))
-
+        X_reg = self._preprocess_inputs(X_reg)
         match_mask = self._load_cached_mask(ts_id, X_reg)
         match_mask = match_mask > self._match_threshold
 
@@ -133,14 +134,13 @@ class DistMatch(PIModel):
             match_mask=match_mask,
         )
 
-        eps_windowed_x = self._preprocess_inputs(X_reg[:-1])
-        self.qrf.fit(eps_windowed_x, eps_windowed_y, preserve_match_mask=True)
-        self._n_train_samples = len(eps_windowed_x)
-        
-        # self.qrf.save(
-        #     Path.cwd()
-        #     / f"../../models_save/uc/qrf_{self._matcher_method}_{ts_id}.pkl"
-        # )
+        self.qrf.fit(X_reg, Y_reg, preserve_match_mask=True)
+        self._n_train_samples = len(X_reg)
+
+        self.qrf.save(
+            Path.cwd()
+            / f"../../models_save/uc/qrf_{self._matcher_method}_{ts_id}.pkl"
+        )
 
         return calib_artifacts
 
@@ -171,19 +171,30 @@ class DistMatch(PIModel):
             )
         ).point
 
-        X_reg = np.concatenate(
+        eps_reg = np.concatenate(
             [
                 self._calib_eps_last,
                 np.array(eps_past).reshape(-1, 1),
             ]
-        )[None, -self._past_window_len - 1 :, ...]
+        )[None, ...]
 
-        x_prev_test = self._preprocess_inputs(X_reg[:, -self._past_window_len - 1 : -1, ...])
-        y_prev_test = X_reg[0, -1:, 0]
+        if self._data_mode == "error":
+            x_prev_test = self._preprocess_inputs(
+                eps_reg[:, -self._past_window_len - 1 : -1, ...]
+            )
+            x_test = eps_reg[:, -self._past_window_len :, ...]
+        else:
+            X_concat = np.concatenate([X_past, X_step])[None, ...]
+            x_prev_test = self._preprocess_inputs(
+                X_concat[:, -self._past_window_len - 1 : -1, ...]
+            )
+            x_test = X_concat[:, -self._past_window_len :, ...]
+
+        y_prev_test = eps_reg[0, -1:, 0]
         id_prev_test = np.array([len(X_past)])
 
         self.qrf.predict_with_update(x_prev_test, y_prev_test, id_prev_test)
-        x_test = self._preprocess_inputs(X_reg[:, -self._past_window_len :, ...])
+        x_test = self._preprocess_inputs(x_test)
         widths = self.qrf.predict(x_test)
 
         width_low = widths[0][0]
@@ -192,25 +203,11 @@ class DistMatch(PIModel):
         pred_int = Y_hat + width_low, Y_hat + width_high
         return PIModelPrediction(pred_interval=pred_int, fc_Y_hat=Y_hat)
 
-    def _model_matcher(self, x1: np.ndarray, x2: np.ndarray, model: MutualInformation):
-        device = next(model.parameters()).device
-        x1 = torch.Tensor(x1).unsqueeze(-1).float().to(device)
-        x2 = torch.Tensor(x2).unsqueeze(-1).float().to(device)
-
-        return model(x2, x1).detach().cpu().numpy()
-
-    def _load_matcher(self, ts_id: int, data: tuple[np.ndarray, np.ndarray]):
-        trainer = MITrainer(ts_id, data, **self._matcher_param)
-        if not trainer.model_exists() or self._matcher_param.get("retrain", False):
-            trainer.train()
-
-        model = trainer.load()
-        self._matcher = partial(self._model_matcher, model=model.eval())
-
     def _load_cached_mask(self, ts_id: int, data: np.ndarray):
+        forecast_model = self._forcast_service._model_config.model
         path = (
             Path.cwd()
-            / f"../../models_save/uc/cache_{self._matcher_method}_{ts_id}.npy"
+            / f"../../models_save/uc/cache_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.npy"
         )
         manager = MaskCacheManager(
             path=path,

@@ -137,6 +137,7 @@ class SPICModel(PIModel):
             X_reg = np.array(eps_past).reshape(1, -1)
         #beta = self._get_beta_bins(X_reg, alpha)
         #print(f"Beta: {beta}")
+        X_reg = np.nan_to_num(X_reg, nan=0, neginf=0, posinf=0)
         _, widths = self.model.predict(X_reg, self._alpha_t)
         width_low = widths[0][0]
         width_high = widths[0][1]

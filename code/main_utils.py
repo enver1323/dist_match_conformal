@@ -1,3 +1,4 @@
+import os
 import itertools
 import logging
 from collections import OrderedDict, defaultdict
@@ -372,6 +373,8 @@ class Evaluator:
         if 'eps' in result_df.columns:
             eval_metrics[f'mean_eps'] = result_df['eps'].mean()
 
+        pred_df = result_df.copy().iloc[-dataset.no_test_steps:]
+
         #
         # Calc Rolling Metrics
         #
@@ -414,7 +417,7 @@ class Evaluator:
                 "step": "step", "y_hat": "fc_y_hat", "y": "y_real", "upper_bound": "pi_high", "lower_bound": "pi_low",
             }
             string_fields = {"title": f"Prediction (Alpha: {alpha})"}
-            if log_pred_vega_add_calib and calib_artifact.fc_Y_hat is not None:
+            if log_pred_vega_add_calib and calib_artifact is not None and calib_artifact.fc_Y_hat is not None:
                 steps = np.arange(start=dataset.calib_step, stop=dataset.calib_step + dataset.no_calib_steps) - prediction_log[0]['step_overall']
                 col_y_hat = rescale_Y(calib_artifact.fc_Y_hat[:, 0]).tolist()
                 col_y = rescale_Y(dataset.Y_full[dataset.first_prediction_step:dataset.first_prediction_step + dataset.no_calib_steps, 0]).tolist()
@@ -492,18 +495,29 @@ class Evaluator:
             if 'fc_pi_low' in result_df.columns:
                 ax.fill_between(result_df['step_overall'], result_df['fc_pi_low'], result_df['fc_pi_high'], alpha=0.15,
                                 color='red')
-            if calib_artifact.fc_Y_hat is not None:
+            if calib_artifact is not None and calib_artifact.fc_Y_hat is not None:
                 ax.plot(np.arange(start=dataset.calib_step, stop=dataset.calib_step+dataset.no_calib_steps),
-                        rescale_Y(calib_artifact.fc_Y_hat), label=f'Y Hat (Calib)', color='lime', linestyle='dashed')
-            if calib_artifact.fc_interval is not None:
+                        rescale_Y(calib_artifact.fc_Y_hat), label=f'Y Hat (Calib)', color='red', linestyle='dashed')
+            if calib_artifact is not None and calib_artifact.fc_interval is not None:
                 ax.fill_between(np.arange(start=dataset.calib_step, stop=dataset.calib_step+dataset.no_calib_steps),
                                 rescale_Y(calib_artifact.fc_interval[0].squeeze()), rescale_Y(calib_artifact.fc_interval[1].squeeze()),
                                 alpha=0.15, color='lime')
-            if 'Y_hat_first_window' in calib_artifact.add_info:
+            if calib_artifact is not None and 'Y_hat_first_window' in calib_artifact.add_info:
                 Y, start, end = calib_artifact.add_info['Y_hat_first_window']
                 ax.plot(np.arange(start=start, stop=end), Y, label=f'Y Hat (Window)', color='darkgreen', linestyle='dashed')
 
+        def print_prediction_only(ax):
+            ax.fill_between(pred_df['step_overall'], pred_df['pi_low'], pred_df['pi_high'], alpha=0.25, color='blue')
+            if 'fc_y_hat' in result_df.columns:
+                ax.plot(pred_df['step_overall'], pred_df['fc_y_hat'], label=f'Y Hat', color='red', linestyle='dashed')
+            if 'fc_pi_low' in pred_df.columns:
+                ax.fill_between(pred_df['step_overall'], pred_df['fc_pi_low'], pred_df['fc_pi_high'], alpha=0.15,
+                                color='red')
+
         if log_pred_matplotlib:
+            if not os.path.exists(ts_log_prefix_plots):
+                os.makedirs(ts_log_prefix_plots)
+
             fig, ax = plt.subplots(figsize=(30, 5))
             ax.plot(np.arange(start=dataset.first_prediction_step, stop=dataset.no_of_steps),
                     rescale_Y(dataset.Y_full[dataset.first_prediction_step:]), label=f'Real Y', color='black', linestyle='dashed')
@@ -514,6 +528,22 @@ class Evaluator:
             if print_pyplot_figs:
                 wandb_log[f"{ts_log_prefix_plots}Prediction_Plot"] = fig
 
+            fig.tight_layout()
+            fig.savefig(f"{ts_log_prefix_plots}Prediction_Plot.pdf")
+
+            fig, ax = plt.subplots(figsize=(30, 5))
+            ax.plot(np.arange(start=dataset.no_of_steps - dataset.no_test_steps, stop=dataset.no_of_steps),
+                    rescale_Y(dataset.Y_full[-dataset.no_test_steps:]), label=f'Real Y', color='black', linestyle='dashed')
+            print_prediction_only(ax)
+            ax.set_xlim(dataset.no_of_steps - dataset.no_test_steps, dataset.no_of_steps)
+            wandb_log[f"{ts_log_prefix_plots}Prediction_Only_Plot (Img)"] = wandb.Image(fig, caption=f"Alpha: {alpha}")
+            ax.set_title(f"Prediction Plot (Alpha: {alpha})")
+            if print_pyplot_figs:
+                wandb_log[f"{ts_log_prefix_plots}Prediction_Only_Plot"] = fig
+
+            fig.tight_layout()
+            fig.savefig(f"{ts_log_prefix_plots}Prediction_Only_Plot.pdf")
+
         #
         # Plot Epsilon Matplotlib
         #
@@ -523,7 +553,7 @@ class Evaluator:
             else:
                 raise ValueError("Multi Epsilson not supported yet")
             fig, ax = plt.subplots(figsize=(30, 5))
-            if calib_artifact.eps is not None:
+            if calib_artifact is not None and calib_artifact.eps is not None:
                 ax.scatter(np.arange(start=dataset.calib_step, stop=dataset.calib_step+dataset.no_calib_steps),
                            (calib_artifact.eps * y_stds.item()), label=f'Eps (Calib)', color='lime')
 

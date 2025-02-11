@@ -1,14 +1,12 @@
 import os
 import math
-from functools import partial
 from multiprocessing import Pool
 
 from tqdm import tqdm
 
 import numpy as np
 
-from torch.multiprocessing import Pool, Process, set_start_method
-from functools import partial
+from torch.multiprocessing import Pool, set_start_method
 import math
 
 from tqdm import tqdm
@@ -92,9 +90,8 @@ class MaskCacheManager:
         if self.split_feature:
             feat_data = [(src_data[..., i], tgt_data[..., i]) for i in range(n_feats)]
 
-            # pool = Pool(n_feats)
-            # feat_masks = pool.map(self._compute_per_feature, feat_data)
-            feat_masks = [self._compute_per_feature(feat_datum) for feat_datum in feat_data]
+            pool = Pool(n_feats)
+            feat_masks = pool.map(self._compute_per_feature, feat_data)
 
             match_mask = np.stack(feat_masks)
         else:

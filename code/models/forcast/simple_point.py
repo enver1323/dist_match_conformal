@@ -120,6 +120,7 @@ class RidgeRegForcast(ForcastModel):
             raise ValueError("Model can not predict without prediction data!")
         X_full = kwargs['X_full']
         Y_hat_full = self.model.predict(X_full)
+        # Y_hat_full = Y_hat_full[..., None]
         return FcSingleModelPrediction(point=Y_hat_full), 0
 
     def _predict(self, pred_data: FCPredictionData, *args, **kwargs) -> FCModelPrediction:

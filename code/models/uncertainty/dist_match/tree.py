@@ -1,8 +1,6 @@
 import math
 import pickle
-from enum import Enum
 from functools import cached_property, partial
-from multiprocessing import Pool, cpu_count
 from typing import Callable, Any, Optional, List, Sequence
 
 from tqdm import tqdm
@@ -10,10 +8,6 @@ from tqdm import tqdm
 import numpy as np
 
 from sklearn_quantile import RandomForestQuantileRegressor
-from sklearn.linear_model import QuantileRegressor
-from sklearn.metrics import mutual_info_score
-
-from statsmodels.stats.weightstats import DescrStatsW
 
 
 MatcherFnType = Callable[[np.ndarray, np.ndarray], np.ndarray | bool | float]
@@ -51,20 +45,18 @@ class DistMatchTree:
         matcher: MatcherFnType,
         feature_dim: int,
         quantiles: np.ndarray,
-        weigher: MatcherFnType | None = None,
         match_mask: np.ndarray | None = None,
         verbose: bool = False,
-        min_samples_per_tree: int = -1,
+        min_samples_per_node: int = -1,
         n_recent_kept: int | None = None,
         batch_size: int | None = None,
     ):
         self.matcher = matcher
         self.feature_dim = feature_dim
         self.quantiles = quantiles
-        self.weigher = weigher
         self.match_mask = match_mask
         self.verbose = verbose
-        self.min_samples_per_tree = min_samples_per_tree
+        self.min_samples_per_tree = min_samples_per_node
         self.batch_size = batch_size
         self.n_recent_kept = n_recent_kept
 
@@ -217,22 +209,12 @@ class DistMatchTree:
             q.append((cur_node.left, node_l_ids))
             q.append((cur_node.right, node_r_ids))
 
-    def _quantile_method(self, values: np.ndarray, weights: np.ndarray):
-        wq = DescrStatsW(data=values, weights=weights)
-        quantiles = wq.quantile(probs=self.quantiles, return_pandas=False)
-        # quantiles = np.quantile(values, self.quantiles, interpolation="linear")
-        return quantiles
-
     def _choose_tighthest_quantiles(self, quantiles: np.ndarray):
         n_split = len(quantiles) // 2
         low_quantiles, high_quantiles = quantiles[:n_split], quantiles[n_split:]
         width = (high_quantiles - low_quantiles).flatten()
         min_width_id = np.argmin(width)
         return np.array([low_quantiles[min_width_id], high_quantiles[min_width_id]])
-
-    def _compute_quantiles(self, values: np.ndarray, weights: np.ndarray) -> np.ndarray:
-        quantiles = self._quantile_method(values, weights)
-        return self._choose_tighthest_quantiles(quantiles)
 
     def _compute_qrf_quantiles(self, xs: np.ndarray, ys: np.ndarray, x: np.ndarray):
         quantiles = (
@@ -253,9 +235,7 @@ class DistMatchTree:
 
         return self._choose_tighthest_quantiles(quantiles)
 
-    def predict_single(
-        self, x: np.ndarray, weight_mask: np.ndarray | None = None
-    ) -> tuple[Node, np.ndarray]:
+    def predict_single(self, x: np.ndarray) -> tuple[Node, np.ndarray]:
         node = self.root
         for _ in range(self.depth):
             if node.split_value is None:
@@ -266,45 +246,23 @@ class DistMatchTree:
 
         xs, ys, ids = node.values
 
-        weights = np.ones(len(ys))
-        if self.weigher is not None:
-            weights = weight_mask[ids] if weight_mask is not None else None
-            if weight_mask is None or np.isnan(weight_mask).any():
-                weights = self.compare_to_many(
-                    x, xs, match_mask=weight_mask, matcher=self.weigher
-                )
-
-            weights = (weights - weights.mean()) / weights.std()
-            weights = (weights - weights.min()) / (weights.max() - weights.min())
-
-        # quantiles = self._compute_quantiles(ys.squeeze(), weights.squeeze())
         n_samples = xs.shape[0]
         quantiles = self._compute_qrf_quantiles(
             xs.reshape(n_samples, -1), ys.reshape(n_samples), x.reshape(1, -1)
         )
 
-        return node, quantiles, weights
+        return node, quantiles
 
-    def predict(
-        self, x: np.ndarray, weight_mask: np.ndarray | None = None
-    ) -> List[Node]:
-        return np.stack(
-            [
-                self.predict_single(
-                    datum, weight_mask[idx, :] if weight_mask is not None else None
-                )[1]
-                for idx, datum in enumerate(x)
-            ]
-        )
+    def predict(self, x: np.ndarray) -> List[Node]:
+        return np.stack([self.predict_single(datum)[1] for idx, datum in enumerate(x)])
 
     def predict_single_with_update(
         self,
         x: np.ndarray,
         y: np.ndarray,
         test_id: int,
-        weight_mask: np.ndarray | None = None,
     ) -> Node:
-        node, values, _ = self.predict_single(x, weight_mask)
+        node, values = self.predict_single(x)
 
         ids_to_keep = np.argsort(node.values[2])
         if self.n_recent_kept is not None:
@@ -323,16 +281,10 @@ class DistMatchTree:
         x: np.ndarray,
         y: np.ndarray,
         test_ids: np.ndarray,
-        weight_mask: np.ndarray | None = None,
     ) -> List[Node]:
         return np.stack(
             [
-                self.predict_single_with_update(
-                    xi,
-                    yi,
-                    test_id,
-                    weight_mask[idx, :] if weight_mask is not None else None,
-                )
+                self.predict_single_with_update(xi, yi, test_id)
                 for idx, (xi, yi, test_id) in enumerate(zip(x, y, test_ids))
             ]
         )
@@ -346,11 +298,11 @@ class DistMatchTree:
     def __getstate__(self):
         state = self.__dict__.copy()
         del state["match_mask"]
+        del state["matcher"]
         return state
 
     def __setstate__(self, state):
         self.__dict__.update(state)
-        self.match_mask = None
 
     def invalidate_cached_properties(self):
         if hasattr(self, "depth"):
@@ -403,7 +355,6 @@ class DistMatchQRF:
         matcher: MatcherFnType,
         alpha: float = 0.1,
         feature_dim: int = -1,
-        weigher: MatcherFnType | None = None,
         match_mask: np.ndarray | None = None,
         bagging_ratio: float = 0.8,
         n_quantile_bins: int = 5,
@@ -420,7 +371,6 @@ class DistMatchQRF:
                 matcher=matcher,
                 quantiles=self._get_quantiles(),
                 feature_dim=self.feature_dim,
-                weigher=weigher,
                 match_mask=match_mask,
                 verbose=verbose,
                 batch_size=batch_size,
@@ -471,12 +421,6 @@ class DistMatchQRF:
             self.match_mask[...] = np.nan
 
         tree_fn = partial(self.fit_one_tree, x=x, y=y)
-        # pool = Pool(len(self.trees))
-        # tree_data = pool.map(tree_fn, self.trees)
-
-        # for idx, (tree, mask_ids) in enumerate(tree_data):
-        #     self.match_mask[mask_ids] = tree.match_mask
-        #     self.trees[idx] = tree
 
         for tree_id, tree in enumerate(self.trees):
             print(f"Fitting Tree #{tree_id + 1} ...")
@@ -485,57 +429,26 @@ class DistMatchQRF:
             self.trees[tree_id] = tree
 
     def predict_from_trees(
-        self,
-        *args: np.ndarray,
-        tree_method: str = "predict",
-        weight_mask: np.ndarray | None = None,
+        self, *args: np.ndarray, tree_method: str = "predict"
     ) -> List[np.ndarray]:
         trees = tqdm(self.trees) if self.verbose else self.trees
         values = np.stack(
-            [
-                getattr(tree, tree_method)(*args, weight_mask=weight_mask)
-                for tree in trees
-            ]
+            [getattr(tree, tree_method)(*args) for tree in trees]
         )  # (n_trees, n_samples, 2)
 
         mean_values = values.mean(axis=0)
-        # max_values = values.max(axis=0)
-        # min_values = values.min(axis=0)
-        # abs_min_values = np.take_along_axis(
-        #     values, np.argmin(abs(values), axis=0, keepdims=True), axis=0
-        # )[0]
 
         return mean_values
 
-        n_trees = len(self.trees)
-
-        widths = abs(values[:, None, ..., 1] - values[None, ..., 0])
-        widths = widths.reshape(-1, *list(widths.shape)[2:])
-        quantile = int(self._alpha * (len(widths) + 1))
-        tree_ids = np.argsort(widths, axis=0)[quantile][None, ...]
-
-        high_values = np.take_along_axis(values[..., 1], tree_ids // n_trees, axis=0)
-        low_values = np.take_along_axis(values[..., 0], tree_ids % n_trees, axis=0)
-
-        return np.stack((low_values, high_values), axis=-1)[0]
-
-    def predict(
-        self, x: np.ndarray, weight_mask: np.ndarray | None = None
-    ) -> np.ndarray:
-        all_values = self.predict_from_trees(
-            x, tree_method="predict", weight_mask=weight_mask
-        )
+    def predict(self, x: np.ndarray) -> np.ndarray:
+        all_values = self.predict_from_trees(x, tree_method="predict")
         return all_values
 
     def predict_with_update(
-        self,
-        x: np.ndarray,
-        y: np.ndarray,
-        test_ids: Sequence,
-        weight_mask: np.ndarray | None = None,
+        self, x: np.ndarray, y: np.ndarray, test_ids: Sequence
     ) -> np.ndarray:
         all_values = self.predict_from_trees(
-            x, y, test_ids, tree_method="predict_with_update", weight_mask=weight_mask
+            x, y, test_ids, tree_method="predict_with_update"
         )
         return all_values
 
@@ -546,7 +459,6 @@ class DistMatchQRF:
 
     def __setstate__(self, state):
         self.__dict__.update(state)
-        self.match_mask = None
 
     def save(self, filename: str):
         with open(filename, "wb") as file:

@@ -1,6 +1,5 @@
 import torch
 from torch.utils.data import Dataset
-from torch.utils.data.dataset import T_co
 
 from utils.calc_torch import unfold_window
 
@@ -45,7 +44,7 @@ class CompleteDataset(Dataset):
     def __init__(self, iterator: ManyToOneIterator):
         self._samples = [s for s in iterator]
 
-    def __getitem__(self, index) -> T_co:
+    def __getitem__(self, index):
         return self._samples[index]
 
     def __len__(self):

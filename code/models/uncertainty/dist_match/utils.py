@@ -2,10 +2,22 @@ import torch
 import os
 import numpy as np
 from scipy.stats import ks_2samp
+from scipy.special import kl_div
+from sklearn.metrics import mutual_info_score, adjusted_mutual_info_score, normalized_mutual_info_score, adjusted_rand_score
 
 
 def match_ks_raw(sample1: np.ndarray, sample2: np.ndarray) -> float:
     return ks_2samp(sample1, sample2).pvalue
+
+def match_rand(sample1: np.ndarray, sample2: np.ndarray) -> np.ndarray:
+    score = adjusted_rand_score(sample1, sample2)
+    score = (score + 0.5) / 1.5
+    return score
+
+def match_mi(sample1: np.ndarray, sample2: np.ndarray) -> np.ndarray:
+    score = adjusted_mutual_info_score(sample2, sample1)
+    score = (score + 0.5) / 1.5
+    return score
 
 
 class EarlyStopping:
