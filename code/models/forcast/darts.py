@@ -1,4 +1,5 @@
 from abc import ABC
+import logging
 from typing import Tuple, Optional, Union
 
 import numpy as np
@@ -38,6 +39,8 @@ _MODEL = {
     "tcn": TCNModel,
     "rnn": RNNModel
 }
+LOGGER = logging.getLogger(__name__)
+
 
 
 class DartsModel(ForcastModel, ABC):
@@ -106,18 +109,20 @@ class SimpleDartsModel(DartsModel):
         )
         self.model_id = kwargs["model"].replace("darts-", "")
         self._model_param = kwargs.get("model_params", {})
-        self.model = _MODEL[self.model_id](**self._model_param)
+        self.model = _MODEL[self.model_id](**self._model_param, verbose=True)
         assert self.model_id in _MODEL
 
     def _train(
         self, X, Y, precalc_fc_steps=None, *args, **kwargs
     ) -> Optional[Tuple[FCModelPrediction, Optional[int]]]:
         Y_dart = TimeSeries.from_values(Y.numpy())
-        X_dart = TimeSeries.from_values(X.numpy())
+        
+        LOGGER.info("Darts Model fitting ...")
         self.model.fit(
             Y_dart, past_covariates=TimeSeries.from_values(kwargs["X_full"].numpy())
         )
         if precalc_fc_steps is not None:
+            LOGGER.info("Darts Model predicting ...")
             prediction = self.model.predict(precalc_fc_steps)
             return FcSingleModelPrediction(point=np.array(prediction.values())), None
         return None

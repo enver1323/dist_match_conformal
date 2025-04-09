@@ -17,6 +17,7 @@ from loader.hydrology import HYDRO_TYPE_PREFIX, get_hydro_data
 NSDB_DATASET = ['nsdb-60m-2020', 'nsdb-60m-2019', 'nsdb-60m-2018-20', 'nsdb-30m-2020', 'nsdb-30m-2019',
                 'nsdb-30m-2018-20', 'nsdb-60m-2019-wCoord', 'nsdb-60m-2018-20-wCoord']
 AIR_QUALITY = ['air-25', 'air-10', 'air-25-half', 'air-10-half']
+STOCK = ['stock']
 
 
 def get_ts_id(dataset_type, data_path):
@@ -100,6 +101,8 @@ class DataGenerator:
             X_full, Y_full = load_nsdb_data(dataset_type, data_path)
         elif dataset_type in AIR_QUALITY:
             X_full, Y_full = load_bejing_air_data(dataset_type, data_path)
+        elif dataset_type in STOCK:
+            X_full, Y_full = load_stock_data(dataset_type, data_path)
         else:
             raise ValueError(f"Dataset {dataset_type.dataset_type} not supported!")
         return DataGenerator._table_to_dataset(X_full, Y_full, get_ts_id(dataset_type, data_path), task_config)
@@ -226,6 +229,14 @@ def load_nsdb_data(dataset_type, data_path):
         long = coordinates[coordinates["location"] == p.stem]['longitude'].item()
         X_full["latitude"] = lat
         X_full["longitude"] = long
+    return torch.from_numpy(X_full.to_numpy()).float(), torch.from_numpy(Y_full.to_numpy()).float()
+
+
+def load_stock_data(dataset_type, data_path):
+    data = pd.read_csv(data_path)
+    data = data.dropna()
+    Y_full = data['Close']
+    X_full = data.loc[:, data.columns != 'Close']
     return torch.from_numpy(X_full.to_numpy()).float(), torch.from_numpy(Y_full.to_numpy()).float()
 
 

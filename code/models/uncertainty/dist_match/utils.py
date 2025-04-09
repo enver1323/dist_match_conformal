@@ -1,7 +1,7 @@
 import torch
 import os
 import numpy as np
-from scipy.stats import ks_2samp
+from scipy.stats import ks_2samp, wasserstein_distance
 from scipy.special import kl_div
 from sklearn.metrics import mutual_info_score, adjusted_mutual_info_score, normalized_mutual_info_score, adjusted_rand_score
 
@@ -19,6 +19,14 @@ def match_mi(sample1: np.ndarray, sample2: np.ndarray) -> np.ndarray:
     score = (score + 0.5) / 1.5
     return score
 
+def match_kl(sample1: np.ndarray, sample2: np.ndarray) -> np.ndarray:
+    score = kl_div(sample1, sample2)
+    score = np.nan_to_num(score, nan=1, posinf=1, neginf=1).mean()
+    return 1 - score
+
+def match_wd(sample1: np.ndarray, sample2: np.ndarray) -> np.ndarray:
+    score = wasserstein_distance(sample1, sample2)
+    return 1 - score
 
 class EarlyStopping:
     def __init__(self, filepath: str, patience: int = 3):

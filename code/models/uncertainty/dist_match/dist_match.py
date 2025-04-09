@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import Optional, List
 
@@ -13,7 +14,13 @@ from models.uncertainty.pi_base import (
     PICalibData,
     PICalibArtifacts,
 )
-from models.uncertainty.dist_match.utils import match_ks_raw, match_rand, match_mi
+from models.uncertainty.dist_match.utils import (
+    match_ks_raw,
+    match_rand,
+    match_mi,
+    match_kl,
+    match_wd,
+)
 from models.uncertainty.dist_match.tree import DistMatchQRF
 from models.uncertainty.dist_match.mask_cache import MaskCacheManager
 
@@ -53,6 +60,10 @@ class DistMatch(PIModel):
                 self._matcher = match_mi
             case "rand":
                 self._matcher = match_rand
+            case "wd":
+                self._matcher = match_wd
+            case "kl":
+                self._matcher = match_kl
             case _:
                 raise NotImplemented(f"Matcher {method} is not implemented")
 
@@ -138,8 +149,7 @@ class DistMatch(PIModel):
         self._n_train_samples = len(X_reg)
 
         self.qrf.save(
-            Path.cwd()
-            / f"../../models_save/uc/qrf_{self._matcher_method}_{ts_id}.pkl"
+            f"/data8/enver/projects/conformal/dist_bench/models_save/uc/qrf_{self._matcher_method}_{ts_id}.pkl"
         )
 
         return calib_artifacts
@@ -205,10 +215,7 @@ class DistMatch(PIModel):
 
     def _load_cached_mask(self, ts_id: int, data: np.ndarray):
         forecast_model = self._forcast_service._model_config.model
-        path = (
-            Path.cwd()
-            / f"../../models_save/uc/cache_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.npy"
-        )
+        path = f"/data8/enver/projects/conformal/dist_bench/models_save/uc/cache_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.npy"
         manager = MaskCacheManager(
             path=path,
             matcher=self._matcher,

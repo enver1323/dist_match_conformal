@@ -1,0 +1,6 @@
+_target_: loader.config.TSDataConfig
+dataset_type: stock
+paths:
+  - /some_base_dir/data/stock/META.csv
+  - /some_base_dir/data/stock/MSFT.csv
+add_config:
