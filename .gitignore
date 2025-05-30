@@ -13,3 +13,4 @@ __pycache__
 !/data/sapflux/0.1.5/prepared/solo_3/
 /models_save
 *.out
+/logs

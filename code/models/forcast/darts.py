@@ -109,7 +109,7 @@ class SimpleDartsModel(DartsModel):
         )
         self.model_id = kwargs["model"].replace("darts-", "")
         self._model_param = kwargs.get("model_params", {})
-        self.model = _MODEL[self.model_id](**self._model_param, verbose=True)
+        self.model = _MODEL[self.model_id](**self._model_param)
         assert self.model_id in _MODEL
 
     def _train(

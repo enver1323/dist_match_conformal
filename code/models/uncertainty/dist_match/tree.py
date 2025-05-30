@@ -8,6 +8,7 @@ from tqdm import tqdm
 import numpy as np
 
 from sklearn_quantile import RandomForestQuantileRegressor
+# from doubt import QuantileRegressionForest as QRF
 
 
 MatcherFnType = Callable[[np.ndarray, np.ndarray], np.ndarray | bool | float]
@@ -228,6 +229,13 @@ class DistMatchTree:
             .predict(x)
             .squeeze()
         )
+        # qrf = QRF(
+        #     n_estimators=10,
+        #     max_depth=2,
+        #     criterion="squared_error",
+        # )
+        # qrf.fit(xs, ys)
+        # quantiles = qrf.predict(x, quantile=self.quantiles)
         # quantiles = np.array([
         #     QuantileRegressor(quantile=quantile).fit(xs, ys).predict(x)
         #     for quantile in self.quantiles[1:-1]
