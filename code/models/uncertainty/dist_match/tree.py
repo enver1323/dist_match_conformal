@@ -270,7 +270,7 @@ class DistMatchTree:
         y: np.ndarray,
         test_id: int,
     ) -> Node:
-        node, values = self.predict_single(x)
+        node, quantiles = self.predict_single(x)
 
         ids_to_keep = np.argsort(node.values[2])
         if self.n_recent_kept is not None:
@@ -282,7 +282,7 @@ class DistMatchTree:
         ids = np.concatenate((ids[ids_to_keep], [test_id]))
         node.values = xs, ys, ids
 
-        return values
+        return quantiles
 
     def predict_with_update(
         self,
@@ -439,9 +439,8 @@ class DistMatchQRF:
     def predict_from_trees(
         self, *args: np.ndarray, tree_method: str = "predict"
     ) -> List[np.ndarray]:
-        trees = tqdm(self.trees) if self.verbose else self.trees
         values = np.stack(
-            [getattr(tree, tree_method)(*args) for tree in trees]
+            [getattr(tree, tree_method)(*args) for tree in self.trees]
         )  # (n_trees, n_samples, 2)
 
         mean_values = values.mean(axis=0)

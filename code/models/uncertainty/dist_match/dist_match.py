@@ -148,8 +148,9 @@ class DistMatch(PIModel):
         self.qrf.fit(X_reg, Y_reg, preserve_match_mask=True)
         self._n_train_samples = len(X_reg)
 
+        forecast_model = self._forcast_service._model_config.model
         self.qrf.save(
-            f"/data8/enver/projects/conformal/dist_bench/models_save/uc/qrf_{self._matcher_method}_{ts_id}.pkl"
+            f"/data5/users/enver/projects/conformal/dist_bench/models_save/uc/qrf_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.pkl"
         )
 
         return calib_artifacts
@@ -215,7 +216,7 @@ class DistMatch(PIModel):
 
     def _load_cached_mask(self, ts_id: int, data: np.ndarray):
         forecast_model = self._forcast_service._model_config.model
-        path = f"/data8/enver/projects/conformal/dist_bench/models_save/uc/cache_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.npy"
+        path = f"/data5/users/enver/projects/conformal/dist_bench/models_save/uc/cache_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.npy"
         manager = MaskCacheManager(
             path=path,
             matcher=self._matcher,

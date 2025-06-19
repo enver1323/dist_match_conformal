@@ -7,3 +7,4 @@ model_params:
     accelerator: gpu
     devices:
       - 0
+  n_epochs: 50

@@ -70,7 +70,7 @@ config:
     experiment_sweep_fp: null      # This is used by sweep to allow grouping of multiple seeds
     experiment_sweep_tag: NoSweep  # This is used by sweep to allow filter for the sweep
     seed: 10
-    gpu_id: -1
+    gpu_id: 0
 
   trainer:
     _target_: trainer.internal_trainer.ModelInternalTrainer

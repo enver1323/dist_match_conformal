@@ -7,3 +7,6 @@ model_params:
     accelerator: gpu
     devices:
       - 0
+  optimizer_kwargs:
+    lr: 3e-4
+  n_epochs: 50
