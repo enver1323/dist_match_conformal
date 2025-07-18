@@ -3,8 +3,7 @@ export HYDRA_FULL_ERROR=1
 fc_model=global_lstm
 
 # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
-for dataset in "enbPI_solar_atlanta" "enbPI_wind"
-# for dataset in "enbPI_electric"
+for dataset in "enbPI_solar_atlanta"
 do
     # python ./code/main.py \
     python ./code/run_sweep_lstm_train.py \

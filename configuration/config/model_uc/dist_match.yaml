@@ -4,6 +4,7 @@ past_window_len: 100
 match_method: ks
 match_threshold: 0.25
 beta_calc_bins: 10
+data_mode: error
 input_mode: normal
 qrf_param:
   n_trees: 10

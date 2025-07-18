@@ -5,11 +5,13 @@ task=default
 # task=default_3year_gn
 
 # for dataset in "enbPI_electric"
-for dataset in "stock" "enbPI_solar_atlanta" "enbPI_wind"
+for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_nflx"
 do
     # for fc_model in "darts_forest" "reg_ridge" "darts_lightgbm" "darts_dlinear" "darts_tide" "darts_tcn"
     for fc_model in "global_lstm"
     do
+        key="${fc_model}_${uc_model}_${dataset}"
+        nohup \
         python ./code/run_sweep_eval.py \
             "config/model_fc=$fc_model" \
             "config/model_uc=$uc_model" \
@@ -20,6 +22,6 @@ do
             "config.experiment_data.base_proj_dir=/data5/users/enver/projects/conformal/dist_bench/" \
             "config.experiment_data.project_name=dist_match" \
             "config.model_uc.match_method=ks" \
-            "~config.model_uc.qrf_param.batch_size"
+        > "./logs/$key.log" 2> "./logs/$key.err" &
     done
 done

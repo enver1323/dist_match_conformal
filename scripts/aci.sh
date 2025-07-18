@@ -2,11 +2,13 @@ export HYDRA_FULL_ERROR=1
 
 uc_model=adaptiveci
 
-for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
+# for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
+for dataset in "enbPI_solar_atlanta"
 do
-    # for fc_model in "darts_forest" "reg_ridge" "darts_lightgbm" "darts_dlinear" "darts_tide" "darts_tcn"
     for fc_model in "darts_lightgbm_quantile"
     do
+        key="${fc_model}_${uc_model}_${dataset}"
+        nohup \
         python ./code/main.py \
             "config/model_fc=$fc_model" \
             "config/model_uc=$uc_model" \
@@ -15,6 +17,7 @@ do
             'config/evaluation=plot_test.yaml' \
             "config.experiment_data.experiment_name=${fc_model}_${uc_model}_${dataset}" \
             "config.experiment_data.base_proj_dir=/data5/users/enver/projects/conformal/dist_bench/" \
-            "config.experiment_data.project_name=dist_match"
+            "config.experiment_data.project_name=dist_match" \
+        > logs/$key.log 2> logs/$key.err &
     done
 done

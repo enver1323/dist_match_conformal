@@ -4,8 +4,7 @@ fc_model=global_lstmgaus
 
 
 # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
-# for dataset in "enbPI_electric"
-for dataset in "stock" "enbPI_solar_atlanta" "enbPI_wind"
+for dataset in "enbPI_solar_atlanta"
 do
     # python ./code/main.py \
     python ./code/run_sweep_mdn_train_and_eval.py \
