@@ -27,6 +27,7 @@ NSDB_DATASET = [
 AIR_QUALITY = ["air-25", "air-10", "air-25-half", "air-10-half"]
 STOCK = ["stock"]
 PEMS = ["pems"]
+RAIN = ["rain"]
 
 
 def get_ts_id(dataset_type, data_path):
@@ -137,8 +138,9 @@ class DataGenerator:
                         [
                             DataGenerator._get_data_single(
                                 dataset_type,
-                                str(sub_path.resolve(), is_small=is_small),
+                                str(sub_path.resolve()),
                                 task_config,
+                                is_small=is_small,
                             )
                             for sub_path in p.glob("*.csv")
                         ]
@@ -169,6 +171,8 @@ class DataGenerator:
             X_full, Y_full = load_stock_data(dataset_type, data_path)
         elif dataset_type in PEMS:
             X_full, Y_full = load_pems_data(dataset_type, data_path)
+        elif dataset_type in RAIN:
+            X_full, Y_full = load_rain_data(dataset_type, data_path)
         else:
             raise ValueError(f"Dataset {dataset_type.dataset_type} not supported!")
         if is_small:
@@ -381,10 +385,27 @@ def load_pems_data(dataset_type, data_path):
 
     Y_full = data[:, target_sensor]
     X_full = np.delete(data, target_sensor, -1)
+    X_full = X_full[:, :200]
 
     return (
         torch.from_numpy(X_full).float(),
         torch.from_numpy(Y_full).float(),
+    )
+
+
+def load_rain_data(dataset_type, data_path) -> Tuple[torch.Tensor, torch.Tensor]:
+    data = pd.read_csv(data_path)
+    data = data.drop(columns=["ymd"])
+    Y_full = data["precip_hrly_avg"]
+    columns = list(data.columns)
+    columns.remove("precip_hrly_min")
+    columns.remove("precip_hrly_max")
+    columns.remove("precip_hrly_avg")
+    X_full = data[columns]
+
+    return (
+        torch.from_numpy(X_full.values).float(),
+        torch.from_numpy(Y_full.values).float(),
     )
 
 

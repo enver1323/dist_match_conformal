@@ -5,10 +5,10 @@ uc_model=dist_match
 for seed in 20 30 40 50 60 70 80 90 100
 do
     # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_msft" "stock_aapl" "stock_nflx" "pems"
-    for dataset in "pems"
+    for dataset in "rain"
     do
         # for fc_model in "darts_forest" "darts_lightgbm" "darts_tcn"
-        for fc_model in "darts_forest"
+        for fc_model in "darts_forest" "darts_lightgbm"
         do
             key="${fc_model}_${uc_model}_${dataset}_s${seed}"
             log_dir="./logs/${uc_model}"

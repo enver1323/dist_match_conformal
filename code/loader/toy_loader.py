@@ -18,4 +18,3 @@ def get_toy_data(dataset_type, path):
             sub_path.name[:-4]
         ))
     return datasets
-

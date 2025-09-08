@@ -242,15 +242,19 @@ class DistMatchTree:
         # ]).squeeze()
 
         return self._choose_tighthest_quantiles(quantiles)
-
-    def predict_single(self, x: np.ndarray) -> tuple[Node, np.ndarray]:
+    
+    def predict_single_node(self, x: np.ndarray) -> Node:
         node = self.root
-        for _ in range(self.depth):
-            if node.split_value is None:
-                break
+
+        while node is not None and node.split_value is not None:
             node_val, dim, _ = node.split_value
             features = np.take(x, dim, axis=self.feature_dim)
             node = node.right if self.compare(features, node_val) else node.left
+
+        return node
+
+    def predict_single(self, x: np.ndarray) -> tuple[Node, np.ndarray]:
+        node = self.predict_single_node(x)
 
         xs, ys, ids = node.values
 
