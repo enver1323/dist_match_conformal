@@ -6,8 +6,11 @@ from scipy.special import kl_div
 from sklearn.metrics import mutual_info_score, adjusted_mutual_info_score, normalized_mutual_info_score, adjusted_rand_score
 
 
-def match_ks_raw(sample1: np.ndarray, sample2: np.ndarray) -> float:
+def match_ks_p_val(sample1: np.ndarray, sample2: np.ndarray) -> float:
     return ks_2samp(sample1, sample2).pvalue
+
+def match_ks_stat(sample1: np.ndarray, sample2: np.ndarray) -> float:
+    return ks_2samp(sample1, sample2).statistic
 
 def match_rand(sample1: np.ndarray, sample2: np.ndarray) -> np.ndarray:
     score = adjusted_rand_score(sample1, sample2)

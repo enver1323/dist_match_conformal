@@ -15,7 +15,8 @@ from models.uncertainty.pi_base import (
     PICalibArtifacts,
 )
 from models.uncertainty.dist_match.utils import (
-    match_ks_raw,
+    match_ks_stat,
+    match_ks_p_val,
     match_rand,
     match_mi,
     match_kl,
@@ -54,8 +55,10 @@ class DistMatch(PIModel):
         self._matcher = None
         self._matcher_method = method
         match self._matcher_method:
+            case "ks_stat":
+                self._matcher = match_ks_stat
             case "ks":
-                self._matcher = match_ks_raw
+                self._matcher = match_ks_p_val
             case "mi":
                 self._matcher = match_mi
             case "rand":

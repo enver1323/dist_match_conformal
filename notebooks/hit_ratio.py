@@ -18,7 +18,7 @@ from pprint import pprint
 from tqdm.auto import tqdm
 
 from models.uncertainty.dist_match.tree import DistMatchQRF
-from models.uncertainty.dist_match.utils import match_ks_raw
+from models.uncertainty.dist_match.utils import match_ks_stat
 
 TOP_K = 7
 PATCH_LEN = 100
@@ -72,7 +72,7 @@ DATA_MAP = {
 
 
 def matcher(x1, x2):
-    return match_ks_raw(x1, x2) > 0.25
+    return match_ks_stat(x1, x2) > 0.15
 
 
 def get_qrf(path: str) -> DistMatchQRF:
