@@ -3,14 +3,15 @@ export HYDRA_FULL_ERROR=1
 uc_model=dist_match
 
 
-# for gamma in 0.01 0.015 0.025 0.05 0.075 0.1 0.125 0.15
-for gamma in 0.01 0.015 0.025 0.05
+# for gamma in 0.01 0.015 0.025 0.05 0.075
+# for gamma in 0.2 0.3 0.4 0.5 0.6 0.7 0.75 0.8 0.9
+for gamma in 0.3
 do
     # for seed in 20 30 40 50 60 70 80 90 100
-    for seed in 20 30 40 50
+    for seed in 10
     do
         # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_msft" "stock_aapl" "stock_nflx" "pems" "rain"
-        for dataset in "stock_metwa"
+        for dataset in "stock_meta"
         do
             # for fc_model in "darts_forest" "darts_lightgbm" "darts_tcn"
             for fc_model in "darts_forest"

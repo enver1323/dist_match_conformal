@@ -146,6 +146,7 @@ class DistMatch(PIModel):
             feature_dim=-1,
             matcher=self._match,
             match_mask=match_mask,
+            relevance_matcher=self._matcher
         )
 
         self.qrf.fit(X_reg, Y_reg, preserve_match_mask=True)

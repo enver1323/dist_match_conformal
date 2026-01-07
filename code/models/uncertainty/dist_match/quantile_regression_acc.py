@@ -1,5 +1,5 @@
 import numpy as np
-import xgboost as xgb
+import xg as xgb
 import matplotlib.pyplot as plt
 from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.utils.validation import check_X_y, check_array, check_is_fitted
