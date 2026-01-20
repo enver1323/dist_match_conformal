@@ -1,6 +1,6 @@
 import sys
 
-sys.path.append("/data5/users/enver/projects/conformal/dist_bench/code")
+sys.path.append("/data8/enver/projects/conformal/dist_bench/code")
 
 import os
 import json
@@ -22,14 +22,14 @@ from models.uncertainty.dist_match.utils import match_ks_stat
 
 TOP_K = 7
 PATCH_LEN = 100
-TREE_DIR = "/data5/users/enver/projects/conformal/dist_bench/models_save/uc/"
+TREE_DIR = "/data8/enver/projects/conformal/dist_bench/models_save/uc/"
 DATA_MAP = {
-    # "Elec": (
-    #     "qrf_ks_error_normal_electricelectricity-normalized_darts-forest|100.pkl",
-    #     "darts_forest_dist_match_enbPI_electric_s10_290725_143222",
-    #     "electricelectricity-normalized",
-    #     0,
-    # ),
+    "Elec": (
+        "qrf_ks_stat_error_normal_electricelectricity-normalized_darts-forest|100.pkl",
+        "darts_forest_dist_match_enbPI_electric_s20_150126_172856",
+        "electricelectricity-normalized",
+        0,
+    ),
     # "Solar": (
     #     "qrf_ks_error_normal_solarSolar_Atl_data_aligned_darts-forest|100.pkl",
     #     # "darts_forest_dist_match_enbPI_solar_atlanta_s30_210725_154023",
@@ -62,17 +62,17 @@ DATA_MAP = {
     #     "pems2022_01",
     #     0
     # ),
-    "rain": (
-        "qrf_ks_error_normal_raindaily_weather_darts-forest|100.pkl",
-        "darts_forest_dist_match_rain_s50_040825_124049",
-        "raindaily_weather",
-        0
-    )
+    # "rain": (
+    #     "qrf_ks_error_normal_raindaily_weather_darts-forest|100.pkl",
+    #     "darts_forest_dist_match_rain_s50_040825_124049",
+    #     "raindaily_weather",
+    #     0
+    # )
 }
 
 
 def matcher(x1, x2):
-    return match_ks_stat(x1, x2) > 0.15
+    return match_ks_stat(x1, x2) < 0.5
 
 
 def get_qrf(path: str) -> DistMatchQRF:
@@ -91,7 +91,7 @@ def get_qrf(path: str) -> DistMatchQRF:
 
 
 def get_file_dir(data_key: str, table_key: str) -> str:
-    return f"/data5/users/enver/projects/conformal/dist_bench/outputs/{data_key}/wandb/latest-run/files/media/table/Eval_{table_key}_plots"
+    return f"/data8/enver/projects/conformal/dist_bench/outputs/{data_key}/wandb/latest-run/files/media/table/Eval_{table_key}_plots"
 
 
 def read_json(path: str) -> pd.DataFrame:
@@ -164,7 +164,7 @@ def get_calib_test_hit_ratios(
     qrf_stats = []
     for tree_hits, tree in zip(qrf_hits, qrf.trees):
         cur_stats = [
-            {"n_vals": len(node.values[0]), "hits": node_hits}
+            {"n_vals": len(node.get_values()[0]), "hits": node_hits}
             for node_hits, node in zip(tree_hits, tree.leaf_nodes)
         ]
         qrf_stats.append(cur_stats)

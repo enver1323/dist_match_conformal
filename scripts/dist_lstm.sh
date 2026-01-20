@@ -2,15 +2,18 @@ export HYDRA_FULL_ERROR=1
 
 uc_model=dist_match
 task=default
-# task=default_3year_gn
+fc_model="global_lstm"
 
-# for dataset in "enbPI_electric"
-for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_nflx"
+for gamma in 0.5 0.6 0.7 0.8 0.9
 do
-    # for fc_model in "darts_forest" "reg_ridge" "darts_lightgbm" "darts_dlinear" "darts_tide" "darts_tcn"
-    for fc_model in "global_lstm"
+    # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_nflx"
+    # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
+    for dataset in "enbPI_electric"
     do
         key="${fc_model}_${uc_model}_${dataset}"
+        log_dir="./logs/${uc_model}_lstm_${gamma}/"
+        mkdir -p $log_dir
+
         nohup \
         python ./code/run_sweep_eval.py \
             "config/model_fc=$fc_model" \
@@ -18,10 +21,11 @@ do
             "config/task=$task" \
             "config/dataset=$dataset" \
             "config/evaluation=plot_test.yaml" \
-            "config.experiment_data.experiment_name=${fc_model}_${uc_model}_${dataset}" \
-            "config.experiment_data.base_proj_dir=/data5/users/enver/projects/conformal/dist_bench/" \
+            "config.experiment_data.experiment_name=$key" \
+            "config.experiment_data.base_proj_dir=/data8/enver/projects/conformal/dist_bench/" \
             "config.experiment_data.project_name=dist_match" \
-            "config.model_uc.match_method=ks" \
-        > "./logs/$key.log" 2> "./logs/$key.err" &
+            "config.model_uc.match_method=ks_stat" \
+            "config.model_uc.match_threshold=$gamma" \
+        > "./$log_dir/$key.log" 2> "./$log_dir/$key.err" &
     done
 done

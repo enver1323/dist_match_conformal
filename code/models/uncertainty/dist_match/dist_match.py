@@ -49,7 +49,7 @@ class DistMatch(PIModel):
         self._input_mode = kwargs.get("input_mode", "normal")
 
     def _match(self, x1, x2) -> bool:
-        return self._matcher(x1, x2) > self._match_threshold
+        return self._matcher(x1, x2) < self._match_threshold
 
     def _set_matcher(self, method: str) -> float:
         self._matcher = None
@@ -154,7 +154,7 @@ class DistMatch(PIModel):
 
         forecast_model = self._forcast_service._model_config.model
         self.qrf.save(
-            f"/data5/users/enver/projects/conformal/dist_bench/models_save/uc/qrf_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.pkl"
+            f"/data8/enver/projects/conformal/dist_bench/models_save/uc/qrf_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.pkl"
         )
 
         return calib_artifacts
@@ -220,7 +220,7 @@ class DistMatch(PIModel):
 
     def _load_cached_mask(self, ts_id: int, data: np.ndarray):
         forecast_model = self._forcast_service._model_config.model
-        path = f"/data5/users/enver/projects/conformal/dist_bench/models_save/uc/cache_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.npy"
+        path = f"/data8/enver/projects/conformal/dist_bench/models_save/uc/cache_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.npy"
         manager = MaskCacheManager(
             path=path,
             matcher=self._matcher,
