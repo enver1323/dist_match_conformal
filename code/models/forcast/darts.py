@@ -9,9 +9,6 @@ from darts.models import (
     Prophet,
     LightGBMModel,
     RandomForest,
-    DLinearModel,
-    NLinearModel,
-    TiDEModel,
     LinearRegressionModel,
     TCNModel
 )
@@ -32,10 +29,7 @@ _MODEL = {
     "varima": VARIMA,
     "lightgbm": LightGBMModel,
     "forest": RandomForest,
-    "dlinear": DLinearModel,
-    "nlinear": NLinearModel,
     "linear": LinearRegressionModel,
-    "tide": TiDEModel,
     "tcn": TCNModel,
     "rnn": RNNModel
 }

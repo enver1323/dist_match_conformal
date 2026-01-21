@@ -4,7 +4,6 @@ uc_model="mcd"
 fc_model="global_lstmmcd"
 
 
-# for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_nflx"
 for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
 do
     key="${fc_model}_${uc_model}_${dataset}"

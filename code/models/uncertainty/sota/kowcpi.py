@@ -170,7 +170,7 @@ class KowCPIModel(PIModel):
             fc_prediction_out_modes=(PredictionOutputType.POINT,),
         )
         self._past_window_len = kwargs["past_window_len"]
-        self._beta_calc_bins = kwargs.get("beta_calc_bins", 5)
+        self._beta_calc_bins = kwargs.get("beta_calc_bins", 2)
         self._bandwitdth = kwargs.get("bandwidth", 1)
         self._alpha_t = None
         self._device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -238,7 +238,7 @@ class KowCPIModel(PIModel):
             )
         ).point
 
-        width_low, width_high = widths
+        width_high, width_low = widths
         # width_low = self._curr_SigmaX * self.model.predict(X_reg, beta)[1][0][0]
         # width_high = self._curr_SigmaX * self.model.predict(X_reg, (1 - alpha + beta))[1][0][1]
         pred_int = Y_hat + width_low, Y_hat + width_high
@@ -246,8 +246,8 @@ class KowCPIModel(PIModel):
 
     @property
     def _beta_bins(self) -> np.ndarray:
-        high_quantiles = np.linspace(start=0, stop=self._alpha_t, num=self._beta_calc_bins)
-        return np.concatenate([high_quantiles, 1 - self._alpha_t + high_quantiles])
+        high_quantiles = np.linspace(start=0, stop=self._alpha_t, num=self._beta_calc_bins + 1)[:-1]
+        return np.concatenate([1 - self._alpha_t + high_quantiles, high_quantiles])
 
     def _get_regions(self, eps_reg_train: np.ndarray, eps_test: Tensor):
         kernel_fn = epanechnikov_kernel

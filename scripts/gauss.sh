@@ -5,7 +5,6 @@ fc_model=global_lstmgaus
 
 
 for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
-# for dataset in "enbPI_solar_atlanta"
 do
     key="${fc_model}_${uc_model}_${dataset}"
     log_dir="./logs/${uc_model}/"

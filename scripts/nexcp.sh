@@ -3,10 +3,10 @@ export HYDRA_FULL_ERROR=1
 uc_model=nextcp
 
 # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_nflx"
-for dataset in "rain"
+for dataset in "stock_meta_5m" "stock_nflx_5m"
 do
     # for fc_model in "darts_forest" "darts_lightgbm" "darts_tcn"
-    for fc_model in "darts_tcn"
+    for fc_model in "darts_forest"
     do
         key="${fc_model}_${uc_model}_${dataset}_s10"
         log_dir="./logs/$uc_model"

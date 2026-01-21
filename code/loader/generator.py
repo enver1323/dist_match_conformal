@@ -176,8 +176,8 @@ class DataGenerator:
         else:
             raise ValueError(f"Dataset {dataset_type.dataset_type} not supported!")
         if is_small:
-            X_full = X_full[:1000]
-            Y_full = Y_full[:1000]
+            X_full = X_full[:5000]
+            Y_full = Y_full[:5000]
         return DataGenerator._table_to_dataset(
             X_full, Y_full, get_ts_id(dataset_type, data_path), task_config
         )

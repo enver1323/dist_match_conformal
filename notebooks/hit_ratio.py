@@ -26,7 +26,7 @@ TREE_DIR = "/data8/enver/projects/conformal/dist_bench/models_save/uc/"
 DATA_MAP = {
     "Elec": (
         "qrf_ks_stat_error_normal_electricelectricity-normalized_darts-forest|100.pkl",
-        "darts_forest_dist_match_enbPI_electric_s20_150126_172856",
+        "darts_forest_dist_match_enbPI_electric_s20_160126_163747",
         "electricelectricity-normalized",
         0,
     ),

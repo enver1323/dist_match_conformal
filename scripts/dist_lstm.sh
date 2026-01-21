@@ -8,7 +8,7 @@ for gamma in 0.5 0.6 0.7 0.8 0.9
 do
     # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_nflx"
     # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
-    for dataset in "enbPI_electric"
+    for dataset in "enbPI_wind"
     do
         key="${fc_model}_${uc_model}_${dataset}"
         log_dir="./logs/${uc_model}_lstm_${gamma}/"
