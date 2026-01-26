@@ -137,7 +137,7 @@ class DistMatch(PIModel):
 
         X_reg = self._preprocess_inputs(X_reg)
         match_mask = self._load_cached_mask(ts_id, X_reg)
-        match_mask = match_mask > self._match_threshold
+        match_mask = match_mask < self._match_threshold
 
         self.qrf = DistMatchQRF(
             **self._qrf_param,
@@ -154,7 +154,7 @@ class DistMatch(PIModel):
 
         forecast_model = self._forcast_service._model_config.model
         self.qrf.save(
-            f"/data8/enver/projects/conformal/dist_bench/models_save/uc/qrf_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.pkl"
+            f"/data8/enver/projects/conformal/dist_bench/models_save/uc/qrf_{self._matcher_method}<{self._match_threshold}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.pkl"
         )
 
         return calib_artifacts
