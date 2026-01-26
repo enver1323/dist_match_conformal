@@ -4,7 +4,7 @@ uc_model=dist_match
 task=default
 fc_model="global_lstm"
 
-for gamma in 0.5 0.6 0.7 0.8 0.9
+for gamma in 0.01 0.025 0.05 0.075 0.1
 do
     # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_nflx"
     # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"

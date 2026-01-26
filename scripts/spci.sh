@@ -5,7 +5,7 @@ uc_model=spic
 for seed in 20 30 40 50
 do
     # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_nflx" "pems"
-    for dataset in "stock_meta_5m" "stock_nflx_5m"
+    for dataset in "stock_meta_5m" "stock_nvda_5m"
     do
         # for fc_model in "darts_forest" "darts_lightgbm" "darts_tcn"
         for fc_model in "darts_forest"

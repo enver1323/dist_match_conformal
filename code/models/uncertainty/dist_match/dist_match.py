@@ -193,6 +193,8 @@ class DistMatch(PIModel):
             ]
         )[None, ...]
 
+        eps_reg = np.nan_to_num(eps_reg, nan=0., posinf=0., neginf=0.)
+
         if self._data_mode == "error":
             x_prev_test = self._preprocess_inputs(
                 eps_reg[:, -self._past_window_len - 1 : -1, ...]

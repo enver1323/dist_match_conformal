@@ -10,7 +10,7 @@ from darts.models import (
     LightGBMModel,
     RandomForest,
     LinearRegressionModel,
-    TCNModel
+    TCNModel,
 )
 from darts.utils.likelihood_models import QuantileRegression
 
@@ -31,10 +31,9 @@ _MODEL = {
     "forest": RandomForest,
     "linear": LinearRegressionModel,
     "tcn": TCNModel,
-    "rnn": RNNModel
+    "rnn": RNNModel,
 }
 LOGGER = logging.getLogger(__name__)
-
 
 
 class DartsModel(ForcastModel, ABC):
@@ -110,11 +109,10 @@ class SimpleDartsModel(DartsModel):
         self, X, Y, precalc_fc_steps=None, *args, **kwargs
     ) -> Optional[Tuple[FCModelPrediction, Optional[int]]]:
         Y_dart = TimeSeries.from_values(Y.numpy())
-        
+        past_covariates = TimeSeries.from_values(kwargs["X_full"].numpy())
+
         LOGGER.info("Darts Model fitting ...")
-        self.model.fit(
-            Y_dart, past_covariates=TimeSeries.from_values(kwargs["X_full"].numpy())
-        )
+        self.model.fit(Y_dart, past_covariates=past_covariates)
         if precalc_fc_steps is not None:
             LOGGER.info("Darts Model predicting ...")
             prediction = self.model.predict(precalc_fc_steps)

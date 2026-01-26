@@ -2,12 +2,9 @@ export HYDRA_FULL_ERROR=1
 
 uc_model=kowcpi
 
-# for seed in 30 40 50
 for seed in 20 30 40 50
 do
-    # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_msft" "stock_aapl" "stock_nflx"
-    # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_nflx"
-    for dataset in "stock_meta_5m" "stock_nflx_5m"
+    for dataset in "stock_nvda_5m"
     do
         # for fc_model in "darts_forest" "darts_lightgbm" "darts_tcn"
         for fc_model in "darts_forest"
@@ -26,7 +23,7 @@ do
                 "config.experiment_data.experiment_name=$key" \
                 "config.experiment_data.base_proj_dir=/data8/enver/projects/conformal/dist_bench/" \
                 "config.experiment_data.project_name=dist_match" \
-                "config.model_uc.bandwidth=8" \
+                "config.model_uc.bandwidth=3" \
             > "$log_dir/$key.log" 2> "$log_dir/$key.err" &
         done
     done
