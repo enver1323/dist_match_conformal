@@ -1,7 +1,7 @@
 import os
 import sys
 
-PROJECT_HOME = '/data5/users/enver/projects/conformal/dist_bench'
+PROJECT_HOME = 'ABSOLUTE_PATH_TO_THE_ROOT'
 
 sys.path.append(os.path.join(PROJECT_HOME, "code"))
 
