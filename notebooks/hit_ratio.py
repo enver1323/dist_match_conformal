@@ -1,78 +1,108 @@
+import os
 import sys
 
-sys.path.append("/data8/enver/projects/conformal/dist_bench/code")
+PROJECT_HOME = '/data5/users/enver/projects/conformal/dist_bench'
 
-import os
+sys.path.append(os.path.join(PROJECT_HOME, "code"))
+
 import json
 import math
 import multiprocessing
 from functools import partial
-from collections import defaultdict
 
 import numpy as np
 import pandas as pd
 
-from matplotlib import pyplot as plt
-
-from pprint import pprint
 from tqdm.auto import tqdm
 
 from models.uncertainty.dist_match.tree import DistMatchQRF
 from models.uncertainty.dist_match.utils import match_ks_stat
 
-TOP_K = 7
+TOP_K = 10
 PATCH_LEN = 100
-TREE_DIR = "/data8/enver/projects/conformal/dist_bench/models_save/uc/"
+TREE_DIR = os.path.join(PROJECT_HOME, "models_save/uc/")
 DATA_MAP = {
     "Elec": (
-        "qrf_ks_stat_error_normal_electricelectricity-normalized_darts-forest|100.pkl",
-        "darts_forest_dist_match_enbPI_electric_s20_160126_163747",
+        "qrf_ks_stat<0.1_error_normal_electricelectricity-normalized_darts-forest|100.pkl",
+        "darts_forest_dist_match_enbPI_electric_s20_260126_140743",
         "electricelectricity-normalized",
         0,
     ),
-    # "Solar": (
-    #     "qrf_ks_error_normal_solarSolar_Atl_data_aligned_darts-forest|100.pkl",
-    #     # "darts_forest_dist_match_enbPI_solar_atlanta_s30_210725_154023",
-    #     "darts_forest_dist_match_enbPI_solar_atlanta_280525_144732",
-    #     "solarSolar_Atl_data_aligned",
-    #     # 0,
-    #     1,
-    # ),
-    # "Wind": (
-    #     "qrf_ks_error_normal_windWind_Hackberry_Generation_2019_2020_darts-forest|100.pkl",
-    #     "darts_forest_dist_match_enbPI_wind_s30_070725_162757",
-    #     "windWind_Hackberry_Generation_2019_2020",
-    #     0,
-    # ),
-    # "META": (
-    #     "qrf_ks_error_normal_stockMETA_darts-forest|100.pkl",
-    #     "darts_forest_dist_match_stock_meta_s70_170725_142303",
-    #     "stockMETA",
-    #     0,
-    # ),
-    # "NFLX": (
-    #     "qrf_ks_error_normal_stockNFLX_darts-forest|100.pkl",
-    #     "darts_forest_dist_match_stock_nflx_s30_170725_142303",
-    #     "stockNFLX",
-    #     0,
-    # ),
-    # "PEMS": (
-    #     "qrf_ks_error_normal_data_darts-forest|100.pkl",
-    #     "darts_forest_dist_match_pems_s20_180725_164234",
-    #     "pems2022_01",
-    #     0
-    # ),
-    # "rain": (
-    #     "qrf_ks_error_normal_raindaily_weather_darts-forest|100.pkl",
-    #     "darts_forest_dist_match_rain_s50_040825_124049",
-    #     "raindaily_weather",
-    #     0
-    # )
+    "Solar": (
+        "qrf_ks_stat<0.1_error_normal_solarSolar_Atl_data_aligned_darts-forest|100.pkl",
+        "darts_forest_dist_match_enbPI_solar_atlanta_s20_270126_174558",
+        "solarSolar_Atl_data_aligned",
+        0,
+        # 1,
+    ),
+    "Wind": (
+        "qrf_ks_stat<0.1_error_normal_windWind_Hackberry_Generation_2019_2020_darts-forest|100.pkl",
+        "darts_forest_dist_match_enbPI_wind_s20_260126_140743",
+        "windWind_Hackberry_Generation_2019_2020",
+        0,
+    ),
+    "META": (
+        "qrf_ks_stat<0.1_error_normal_stockMETA_5m_darts-forest|100.pkl",
+        "darts_forest_dist_match_stock_meta_5m_s20_260126_140743",
+        "stockMETA_5m",
+        0,
+    ),
+    "NVDA": (
+        "qrf_ks_stat<0.1_error_normal_stockNVDA_5m_darts-forest|100.pkl",
+        "darts_forest_dist_match_stock_nvda_5m_s20_260126_140743",
+        "stockNVDA_5m",
+        0,
+    ),
+    "rain": (
+        "qrf_ks_stat<0.1_error_normal_raindaily_weather_darts-forest|100.pkl",
+        "darts_forest_dist_match_rain_s20_280126_161125",
+        "raindaily_weather",
+        0
+    )
 }
+# DATA_MAP = {
+#     "Elec": (
+#         "qrf_ks_stat<0.01_error_normal_electricelectricity-normalized_darts-forest|100.pkl",
+#         "darts_forest_dist_match_enbPI_electric_s20_270126_170906",
+#         "electricelectricity-normalized",
+#         0,
+#     ),
+#     "Solar": (
+#         "qrf_ks_stat<0.01_error_normal_solarSolar_Atl_data_aligned_darts-forest|100.pkl",
+#         "darts_forest_dist_match_enbPI_solar_atlanta_s20_270126_174528",
+#         "solarSolar_Atl_data_aligned",
+#         0,
+#         # 1,
+#     ),
+#     "Wind": (
+#         "qrf_ks_stat<0.01_error_normal_windWind_Hackberry_Generation_2019_2020_darts-forest|100.pkl",
+#         "darts_forest_dist_match_enbPI_wind_s20_270126_170906",
+#         "windWind_Hackberry_Generation_2019_2020",
+#         0,
+#     ),
+#     "META": (
+#         "qrf_ks_stat<0.01_error_normal_stockMETA_5m_darts-forest|100.pkl",
+#         "darts_forest_dist_match_stock_meta_5m_s20_270126_170906",
+#         "stockMETA_5m",
+#         0,
+#     ),
+#     "NVDA": (
+#         "qrf_ks_stat<0.01_error_normal_stockNVDA_5m_darts-forest|100.pkl",
+#         "darts_forest_dist_match_stock_nvda_5m_s20_270126_170905",
+#         "stockNVDA_5m",
+#         0,
+#     ),
+#     "rain": (
+#         "qrf_ks_stat<0.01_error_normal_raindaily_weather_darts-forest|100.pkl",
+#         "darts_forest_dist_match_rain_s20_280126_161121",
+#         "raindaily_weather",
+#         0
+#     )
+# }
 
 
 def matcher(x1, x2):
-    return match_ks_stat(x1, x2) < 0.5
+    return match_ks_stat(x1, x2) < 0.1
 
 
 def get_qrf(path: str) -> DistMatchQRF:
@@ -91,7 +121,7 @@ def get_qrf(path: str) -> DistMatchQRF:
 
 
 def get_file_dir(data_key: str, table_key: str) -> str:
-    return f"/data8/enver/projects/conformal/dist_bench/outputs/{data_key}/wandb/latest-run/files/media/table/Eval_{table_key}_plots"
+    return os.path.join(PROJECT_HOME, f"outputs/{data_key}/wandb/latest-run/files/media/table/Eval_{table_key}_plots")
 
 
 def read_json(path: str) -> pd.DataFrame:
@@ -150,6 +180,10 @@ def get_calib_test_hit_ratios(
     test_data, calib_data = data[test_ids], data[~test_ids]
     total_k_hit_ratio = 0
     total_left_hit_ratio = 0
+    
+    total_major_leaf_size = 0
+    total_left_leaf_size = 0
+
     n_trees = len(qrf.trees)
 
     x_data = (test_data["y_real"] - test_data["fc_y_hat"]).values
@@ -175,10 +209,16 @@ def get_calib_test_hit_ratios(
         top_stats = top_stats[:k]
         total_k_hit_ratio += sum((stat["hits"] for stat in top_stats))
 
+        leaf_sizes = [stat['hits'] + stat['n_vals'] for stat in cur_stats]
+
+        total_left_leaf_size += leaf_sizes[0]
+        total_major_leaf_size += max(leaf_sizes[1:])
+        
+
     total_k_hit_ratio /= n_trees * n_test_samples
     total_left_hit_ratio /= n_trees * n_test_samples
 
-    return total_k_hit_ratio, total_left_hit_ratio
+    return total_k_hit_ratio, total_left_hit_ratio, total_major_leaf_size, total_left_leaf_size
 
 
 def app():
@@ -186,11 +226,11 @@ def app():
     for data_type, (qrf_path, data_key, table_key, file_idx) in DATA_MAP.items():
         qrf_path = os.path.join(TREE_DIR, qrf_path)
         data_df = get_data_df(data_key, table_key, file_idx)
-        k_hit_ratio, left_hit_ratio = get_calib_test_hit_ratios(
+        k_hit_ratio, left_hit_ratio, major_leaf_size, left_leaf_size = get_calib_test_hit_ratios(
             data_df, qrf_path, TOP_K, PATCH_LEN, n_processes
         )
         print(
-            f"{data_type}: {k_hit_ratio:.2}, {left_hit_ratio:.2}"
+            f"{data_type}: {k_hit_ratio:.2}, {left_hit_ratio:.2}, {major_leaf_size}, {left_leaf_size}, "
         )
 
 

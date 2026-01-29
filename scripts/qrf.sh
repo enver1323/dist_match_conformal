@@ -4,8 +4,7 @@ uc_model=qrf
 
 for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
 do
-    # for fc_model in "darts_forest" "reg_ridge" "darts_lightgbm" "darts_dlinear" "darts_tide" "darts_tcn"
-    for fc_model in "darts_forest"
+    for fc_model in "darts_forest" "reg_ridge" "darts_lightgbm" "darts_dlinear" "darts_tide" "darts_tcn"
     do
         python ./code/main.py \
             "config/model_fc=$fc_model" \
@@ -14,7 +13,7 @@ do
             "config/dataset=$dataset" \
             'config/evaluation=plot_test.yaml' \
             "config.experiment_data.experiment_name=${fc_model}_${uc_model}_${dataset}" \
-            "config.experiment_data.base_proj_dir=/data5/users/enver/projects/conformal/dist_bench/" \
+            "config.experiment_data.base_proj_dir=ABSOLUTE_PATH_TO_THE_ROOT" \
             "config.experiment_data.project_name=dist_match"
     done
 done
