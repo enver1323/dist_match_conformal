@@ -1,15 +1,15 @@
 # General
-pypot_from_matplot: False
+pypot_from_matplot: True
 # Prediction Plots:
-pred_vega: False
-pred_vega_add_calib: False
-pred_matplot: False
-pred_full_ts_matplot: False
+pred_vega: True
+pred_vega_add_calib: True
+pred_matplot: True
+pred_full_ts_matplot: True
 ensemble_matplot: True
 # Epsilon Plots:
-eps_matplot: False
+eps_matplot: True
 # Prediction Table:
-pred_table: False
+pred_table: True
 # Rolling Metrics
 rolling_overall: False
 rolling_per_ts: False

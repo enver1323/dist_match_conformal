@@ -9,7 +9,7 @@ ensemble_matplot: True
 # Epsilon Plots:
 eps_matplot: True
 # Prediction Table:
-pred_table: False
+pred_table: True
 # Rolling Metrics
 rolling_overall: False
 rolling_per_ts: False

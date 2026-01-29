@@ -529,7 +529,7 @@ class Evaluator:
                 wandb_log[f"{ts_log_prefix_plots}Prediction_Plot"] = fig
 
             fig.tight_layout()
-            fig.savefig(f"{ts_log_prefix_plots}Prediction_Plot.pdf")
+            fig.savefig(f"{ts_log_prefix_plots}Prediction_Plot_{alpha}.pdf")
 
             fig, ax = plt.subplots(figsize=(30, 5))
             ax.plot(np.arange(start=dataset.no_of_steps - dataset.no_test_steps, stop=dataset.no_of_steps),
@@ -542,7 +542,7 @@ class Evaluator:
                 wandb_log[f"{ts_log_prefix_plots}Prediction_Only_Plot"] = fig
 
             fig.tight_layout()
-            fig.savefig(f"{ts_log_prefix_plots}Prediction_Only_Plot.pdf")
+            fig.savefig(f"{ts_log_prefix_plots}Prediction_Only_Plot_{alpha}.pdf")
 
         #
         # Plot Epsilon Matplotlib

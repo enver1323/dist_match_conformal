@@ -1,4 +1,5 @@
 from abc import ABC
+import logging
 from typing import Tuple, Optional, Union
 
 import numpy as np
@@ -8,11 +9,8 @@ from darts.models import (
     Prophet,
     LightGBMModel,
     RandomForest,
-    DLinearModel,
-    NLinearModel,
-    TiDEModel,
     LinearRegressionModel,
-    TCNModel
+    TCNModel,
 )
 from darts.utils.likelihood_models import QuantileRegression
 
@@ -31,13 +29,11 @@ _MODEL = {
     "varima": VARIMA,
     "lightgbm": LightGBMModel,
     "forest": RandomForest,
-    "dlinear": DLinearModel,
-    "nlinear": NLinearModel,
     "linear": LinearRegressionModel,
-    "tide": TiDEModel,
     "tcn": TCNModel,
-    "rnn": RNNModel
+    "rnn": RNNModel,
 }
+LOGGER = logging.getLogger(__name__)
 
 
 class DartsModel(ForcastModel, ABC):
@@ -113,11 +109,12 @@ class SimpleDartsModel(DartsModel):
         self, X, Y, precalc_fc_steps=None, *args, **kwargs
     ) -> Optional[Tuple[FCModelPrediction, Optional[int]]]:
         Y_dart = TimeSeries.from_values(Y.numpy())
-        X_dart = TimeSeries.from_values(X.numpy())
-        self.model.fit(
-            Y_dart, past_covariates=TimeSeries.from_values(kwargs["X_full"].numpy())
-        )
+        past_covariates = TimeSeries.from_values(kwargs["X_full"].numpy())
+
+        LOGGER.info("Darts Model fitting ...")
+        self.model.fit(Y_dart, past_covariates=past_covariates)
         if precalc_fc_steps is not None:
+            LOGGER.info("Darts Model predicting ...")
             prediction = self.model.predict(precalc_fc_steps)
             return FcSingleModelPrediction(point=np.array(prediction.values())), None
         return None

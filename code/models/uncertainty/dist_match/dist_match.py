@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import Optional, List
 
@@ -13,7 +14,14 @@ from models.uncertainty.pi_base import (
     PICalibData,
     PICalibArtifacts,
 )
-from models.uncertainty.dist_match.utils import match_ks_raw, match_rand, match_mi
+from models.uncertainty.dist_match.utils import (
+    match_ks_stat,
+    match_ks_p_val,
+    match_rand,
+    match_mi,
+    match_kl,
+    match_wd,
+)
 from models.uncertainty.dist_match.tree import DistMatchQRF
 from models.uncertainty.dist_match.mask_cache import MaskCacheManager
 
@@ -41,18 +49,24 @@ class DistMatch(PIModel):
         self._input_mode = kwargs.get("input_mode", "normal")
 
     def _match(self, x1, x2) -> bool:
-        return self._matcher(x1, x2) > self._match_threshold
+        return self._matcher(x1, x2) < self._match_threshold
 
     def _set_matcher(self, method: str) -> float:
         self._matcher = None
         self._matcher_method = method
         match self._matcher_method:
+            case "ks_stat":
+                self._matcher = match_ks_stat
             case "ks":
-                self._matcher = match_ks_raw
+                self._matcher = match_ks_p_val
             case "mi":
                 self._matcher = match_mi
             case "rand":
                 self._matcher = match_rand
+            case "wd":
+                self._matcher = match_wd
+            case "kl":
+                self._matcher = match_kl
             case _:
                 raise NotImplemented(f"Matcher {method} is not implemented")
 
@@ -123,7 +137,7 @@ class DistMatch(PIModel):
 
         X_reg = self._preprocess_inputs(X_reg)
         match_mask = self._load_cached_mask(ts_id, X_reg)
-        match_mask = match_mask > self._match_threshold
+        match_mask = match_mask < self._match_threshold
 
         self.qrf = DistMatchQRF(
             **self._qrf_param,
@@ -132,15 +146,15 @@ class DistMatch(PIModel):
             feature_dim=-1,
             matcher=self._match,
             match_mask=match_mask,
+            relevance_matcher=self._matcher
         )
 
         self.qrf.fit(X_reg, Y_reg, preserve_match_mask=True)
         self._n_train_samples = len(X_reg)
 
-        self.qrf.save(
-            Path.cwd()
-            / f"../../models_save/uc/qrf_{self._matcher_method}_{ts_id}.pkl"
-        )
+        forecast_model = self._forcast_service._model_config.model
+        path = f"ABSOLUTE_PATH_TO_THE_ROOT/models_save/uc/qrf_{self._matcher_method}<{self._match_threshold}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.pkl"
+        self.qrf.save(path)
 
         return calib_artifacts
 
@@ -178,6 +192,8 @@ class DistMatch(PIModel):
             ]
         )[None, ...]
 
+        eps_reg = np.nan_to_num(eps_reg, nan=0., posinf=0., neginf=0.)
+
         if self._data_mode == "error":
             x_prev_test = self._preprocess_inputs(
                 eps_reg[:, -self._past_window_len - 1 : -1, ...]
@@ -205,10 +221,7 @@ class DistMatch(PIModel):
 
     def _load_cached_mask(self, ts_id: int, data: np.ndarray):
         forecast_model = self._forcast_service._model_config.model
-        path = (
-            Path.cwd()
-            / f"../../models_save/uc/cache_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.npy"
-        )
+        path = f"ABSOLUTE_PATH_TO_THE_ROOT/models_save/uc/cache_{self._matcher_method}_{self._data_mode}_{self._input_mode}_{ts_id}_{forecast_model}|{self._past_window_len}.npy"
         manager = MaskCacheManager(
             path=path,
             matcher=self._matcher,

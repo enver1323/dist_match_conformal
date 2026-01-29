@@ -12,6 +12,7 @@ class TsDataset(ABC):
     def _normalize(self, data_full):
         mean = torch.mean(data_full[: self.test_step], dim=0)
         std = torch.std(data_full[: self.test_step], dim=0)
+        std = std.where(std != 0, torch.ones_like(std))
         return (data_full - mean) / std, mean, std
 
     @property
@@ -124,6 +125,7 @@ class ChronoSplittedTsDataset(TsDataset):
         self._ts_id = ts_id
         self._X = X
         self._Y = Y.view(Y.shape[0], -1)
+
         self._test_step = test_step
         self._calib_step = calib_step
         if calib_step is not None and test_step <= calib_step:
@@ -494,7 +496,7 @@ class ContrastiveDataset(Dataset):
         dist_ids_sorted = np.argsort(abs(self.y - y))
         # neg_ids = dist_ids_sorted[-pool_len:]
         # neg_ids = np.random.choice(neg_ids, self.n_neg_samples, replace=False)
-        neg_ids = np.argsort(abs(self.y - y))[-self.n_neg_samples:]
+        neg_ids = np.argsort(abs(self.y - y))[-self.n_neg_samples :]
         xs_neg = self.x[neg_ids]
 
         pos_id = dist_ids_sorted[0]

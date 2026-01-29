@@ -173,7 +173,7 @@ class CalibTrainerMixin:
                                    PIWidth(coverage_values=alphas))
 
         if self._batch_mode == BATCH_MODE_ONE_TS:
-            data_loader = lambda num_worker: self.get_data_loader(calib_data=calib_data, Y_hat=Y_hat, fc_state_step=fc_state_step,
+            data_loader = lambda num_worker=0: self.get_data_loader(calib_data=calib_data, Y_hat=Y_hat, fc_state_step=fc_state_step,
                                                        alphas=alphas, num_worker=num_worker)
             map_to_model = lambda batch_data:\
                 dict(ctx_data=batch_data[0], Y=batch_data[1], Y_hat=batch_data[2], alpha=batch_data[3],
@@ -186,7 +186,7 @@ class CalibTrainerMixin:
                 if not self._no_train_alpha_needed() else\
                 (lambda model_out, batch_data: dict(Y=batch_data[1],  **model_out))
         else:
-            data_loader = lambda num_worker:\
+            data_loader = lambda num_worker=0:\
                 self.get_data_loader_naive_mix(calib_data=calib_data, Y_hat=Y_hat, fc_state_step=fc_state_step,
                                                alphas=alphas, history_size=history_size, num_worker=num_worker)
             if history_size is not None and history_size > 0:
