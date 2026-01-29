@@ -1,8 +1,8 @@
-# DistMatch: Adaptive Distribution Matching for Time Series Conformal Prediction via Kolmogorov-Smirnov Test
+# DistMatch: Adaptive Binning via Distribution Matching for Robust Sequential Conformal Prediction
 
 Anonymous authors.
 
-This repository contains the source code for **"DistMatch: Adaptive Distribution Matching for Time Series Conformal Prediction via Kolmogorov-Smirnov Test"**.
+This repository contains the source code for **"DistMatch: Adaptive Binning via Distribution Matching for Robust Sequential Conformal Prediction"**.
 
 The codebase is built on top of the existing work [HopCPT](https://github.com/ml-jku/HopCPT)
 
