@@ -3,6 +3,7 @@ export HYDRA_FULL_ERROR=1
 uc_model=adaptiveci
 
 for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
+for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
 do
     for fc_model in "darts_lightgbm_quantile"
     do

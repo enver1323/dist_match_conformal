@@ -4,6 +4,7 @@ uc_model=nextcp
 seed=30
 
 for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta_5m" "stock_nvda_5m"
+for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta_5m" "stock_nvda_5m"
 do
     for fc_model in "darts_forest" "darts_lightgbm" "darts_tcn"
     do

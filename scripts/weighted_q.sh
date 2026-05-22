@@ -2,11 +2,9 @@ export HYDRA_FULL_ERROR=1
 
 uc_model=weighted_q
 
-# for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_nflx"
-for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
+for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_nvda"
 do
-    # for fc_model in "darts_forest" "darts_lightgbm" "darts_tcn"
-    for fc_model in "darts_lightgbm"
+    for fc_model in "darts_forest" "darts_lightgbm" "darts_tcn"
     do
         key="${fc_model}_${uc_model}_${dataset}"
 
