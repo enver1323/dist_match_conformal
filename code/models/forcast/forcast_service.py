@@ -56,7 +56,7 @@ class ForcastService:
             defaultdict(lambda: defaultdict(list)) if self.has_ensemble else defaultdict(dict)
         self._fc_models: List[ForcastModel] = []
         self._trainer_config = kwargs.get("trainer_config", None)
-        self._experiment_config = kwargs.get("experiment_config", None)
+        self._experiment_config = kwargs.get("experiment_config", {})
 
     @property
     def has_ensemble(self):

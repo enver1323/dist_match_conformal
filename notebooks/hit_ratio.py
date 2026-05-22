@@ -1,9 +1,9 @@
 import os
+import os
 import sys
 
-PROJECT_HOME = 'ABSOLUTE_PATH_TO_THE_ROOT'
-
-sys.path.append(os.path.join(PROJECT_HOME, "code"))
+ROOT_PATH = "ABSOLUTE_PATH_TO_PROJECT_ROOT"
+sys.path.append(os.path.join(ROOT_PATH, 'code'))
 
 import json
 import math
@@ -20,7 +20,7 @@ from models.uncertainty.dist_match.utils import match_ks_stat
 
 TOP_K = 10
 PATCH_LEN = 100
-TREE_DIR = os.path.join(PROJECT_HOME, "models_save/uc/")
+TREE_DIR = os.path.join(ROOT_PATH, "models_save/uc/")
 DATA_MAP = {
     "Elec": (
         "qrf_ks_stat<0.1_error_normal_electricelectricity-normalized_darts-forest|100.pkl",
@@ -121,7 +121,7 @@ def get_qrf(path: str) -> DistMatchQRF:
 
 
 def get_file_dir(data_key: str, table_key: str) -> str:
-    return os.path.join(PROJECT_HOME, f"outputs/{data_key}/wandb/latest-run/files/media/table/Eval_{table_key}_plots")
+    return os.path.join(ROOT_PATH, f"outputs/{data_key}/wandb/latest-run/files/media/table/Eval_{table_key}_plots")
 
 
 def read_json(path: str) -> pd.DataFrame:

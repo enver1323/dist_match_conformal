@@ -15,7 +15,7 @@ do
         "config.model_fc.model_params.batch_size=512" \
         "config.trainer.trainer_config.optim.lr=0.0001" \
         "config.experiment_data.experiment_name=${fc_model}_${dataset}" \
-        "config.experiment_data.base_proj_dir=/data5/users/enver/projects/conformal/dist_bench/" \
+        "config.experiment_data.base_proj_dir=ABSOLUTE_PATH_TO_PROJECT_ROOT" \
         "config.experiment_data.project_name=dist_match" \
         "config.experiment_data.offline=true"
 done

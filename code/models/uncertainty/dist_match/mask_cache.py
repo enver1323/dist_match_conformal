@@ -1,17 +1,12 @@
 import os
 import math
-from multiprocessing import Pool
+from typing import Optional
 
 from tqdm import tqdm
 
 import numpy as np
 
 from torch.multiprocessing import Pool, set_start_method
-import math
-
-from tqdm import tqdm
-
-import numpy as np
 
 try:
     set_start_method("spawn")
@@ -22,8 +17,8 @@ except RuntimeError:
 class MaskCacheManager:
     def __init__(
         self,
-        path: str,
         matcher: callable,
+        path: Optional[str] = None,
         batch_size: int | None = None,
         split_feature: bool = True,
     ):
@@ -82,7 +77,7 @@ class MaskCacheManager:
 
         return match_mask
 
-    def _compute(self, src_data: np.ndarray, tgt_data: np.ndarray):
+    def compute(self, src_data: np.ndarray, tgt_data: np.ndarray):
         assert src_data.shape[-1] == tgt_data.shape[-1]
 
         *_, n_feats = src_data.shape
@@ -104,7 +99,7 @@ class MaskCacheManager:
         return match_mask
 
     def put(self, src_data: np.ndarray, tgt_data: np.ndarray) -> np.ndarray:
-        data = self._compute(src_data, tgt_data)
+        data = self.compute(src_data, tgt_data)
         np.save(self.path, data)
 
         return data

@@ -4,6 +4,7 @@ uc_model=conf_default_plus_recent
 seed=30
 
 for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta_5m" "stock_nvda_5m"
+for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta_5m" "stock_nvda_5m"
 do
     for fc_model in "darts_forest" "darts_lightgbm" "darts_tcn"
     do
@@ -19,7 +20,7 @@ do
             "config/dataset=$dataset" \
             "config/evaluation=plot_test.yaml" \
             "config.experiment_data.experiment_name=$key" \
-            "config.experiment_data.base_proj_dir=ABSOLUTE_PATH_TO_THE_ROOT" \
+            "config.experiment_data.base_proj_dir=ABSOLUTE_PATH_TO_PROJECT_ROOT" \
             "config.experiment_data.project_name=dist_match" \
             "config.experiment_data.seed=$seed" \
         > "$log_dir/$key.log" 2> "$log_dir/$key.err" &

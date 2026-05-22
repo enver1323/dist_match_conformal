@@ -10,8 +10,10 @@ qrf_param:
   n_trees: 10
   bagging_ratio: 0.9
   verbose: false
+  split_on_predict: false
   keep_relevant: false
   n_recent_kept: null
   quantile_regressor: qrf
 matcher_param:
   retrain: false
+qrf_upd_steps: null

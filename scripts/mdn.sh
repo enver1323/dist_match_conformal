@@ -18,7 +18,7 @@ do
         "config.trainer.trainer_config.n_epochs=150" \
         "config.trainer.trainer_config.optim.lr=0.005" \
         "config.experiment_data.experiment_name=$key" \
-        "config.experiment_data.base_proj_dir=ABSOLUTE_PATH_TO_THE_ROOT" \
+        "config.experiment_data.base_proj_dir=ABSOLUTE_PATH_TO_PROJECT_ROOT" \
         "config.experiment_data.project_name=dist_match" \
         "config.experiment_data.offline=true" \
     > "./$log_dir/$key.log" 2> "./$log_dir/$key.err" &

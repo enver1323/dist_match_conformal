@@ -126,6 +126,11 @@ class ChronoSplittedTsDataset(TsDataset):
         self._X = X
         self._Y = Y.view(Y.shape[0], -1)
 
+        # LAG
+        lag = 3
+        self._X = self._X[:-lag]
+        self._Y = self._Y[lag:]
+
         self._test_step = test_step
         self._calib_step = calib_step
         if calib_step is not None and test_step <= calib_step:

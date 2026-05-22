@@ -20,7 +20,7 @@ do
                 "config/dataset=$dataset" \
                 'config/evaluation=plot_test.yaml' \
                 "config.experiment_data.experiment_name=$key" \
-                "config.experiment_data.base_proj_dir=ABSOLUTE_PATH_TO_THE_ROOT" \
+                "config.experiment_data.base_proj_dir=ABSOLUTE_PATH_TO_PROJECT_ROOT" \
                 "config.experiment_data.project_name=dist_match" \
                 "config.experiment_data.seed=$seed" \
             > "$log_dir/$key.log" 2> "$log_dir/$key.err" &

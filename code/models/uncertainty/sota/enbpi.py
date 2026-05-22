@@ -2,8 +2,10 @@ import math
 from typing import Tuple, Dict, Optional, List
 
 import numpy as np
-from doubt import QuantileRegressionForest
+# from doubt import QuantileRegressionForest
 from numpy.lib.stride_tricks import sliding_window_view
+from sklearn_quantile import RandomForestQuantileRegressor
+
 
 from models.forcast.forcast_base import PredictionOutputType, FCPredictionData
 from models.uncertainty.pi_base import PIModel, PIModelPrediction, \
@@ -114,17 +116,25 @@ class SPICModel(PIModel):
                                          X_reg_train=calib_data.X_calib, Y_reg_train=calib_data.Y_calib,
                                          alpha=alpha, step_offset=calib_data.step_offset)
 
+    def _get_beta_quantiles(self, alpha):
+        bins = self._beta_calc_bins
+        high_quantiles = np.linspace(
+            start=0, stop=alpha, num=bins
+        )
+        return np.concatenate([high_quantiles, 1 - alpha + high_quantiles])
+
     def pre_predict(self, **kwargs):
         super().pre_predict(**kwargs)
         self._alpha_t = kwargs['alpha']  # Reset
+        self._train_eps_regressor(None, None, None, None, None, self._alpha_t, None, eps_reg_train=self._calib_eps)
 
     def _predict_step(self, pred_data: PIPredictionStepData, **kwargs) -> PIModelPrediction:
         # Retrieve data
-        _, X_step, X_past, Y_past, eps_past = pred_data.alpha, pred_data.X_step, pred_data.X_past, \
+        alpha, X_step, X_past, Y_past, eps_past = pred_data.alpha, pred_data.X_step, pred_data.X_past, \
                                                   pred_data.Y_past, pred_data.eps_past[-self._past_window_len:]
 
         if self._retrain_regressor:
-            self._train_eps_regressor(None, None, None, None, None, None, None,
+            self._train_eps_regressor(None, None, None, None, None, alpha, None,
                                       eps_reg_train=np.concatenate((self._calib_eps, eps_past.numpy()))[-len(self._calib_eps):, :])
 
         # Calculate y_hat and prediction interval for current step
@@ -138,16 +148,16 @@ class SPICModel(PIModel):
         #beta = self._get_beta_bins(X_reg, alpha)
         #print(f"Beta: {beta}")
         X_reg = np.nan_to_num(X_reg, nan=0, neginf=0, posinf=0)
-        _, widths = self.model.predict(X_reg, self._alpha_t)
-        width_low = widths[0][0]
-        width_high = widths[0][1]
+        widths = self.model.predict(X_reg)
+        width_low = widths[0]
+        width_high = widths[1]
         #width_low = self._curr_SigmaX * self.model.predict(X_reg, beta)[1][0][0]
         #width_high = self._curr_SigmaX * self.model.predict(X_reg, (1 - alpha + beta))[1][0][1]
         pred_int = Y_hat + width_low, Y_hat + width_high
         return PIModelPrediction(pred_interval=pred_int, fc_Y_hat=Y_hat)
 
     def _train_eps_regressor(self, ts_id, X_past, Y_past, X_reg_train, Y_reg_train, alpha, step_offset, eps_reg_train=None):
-        self.model = QuantileRegressionForest(**self._regressor_param)
+        self.model = RandomForestQuantileRegressor(**self._regressor_param, q=[alpha, 1 - alpha])
         calib_artifacts = PICalibArtifacts()
         # Calc epsilons if not given
         if eps_reg_train is None:
