@@ -19,7 +19,7 @@ do
         "config.trainer.trainer_config.optim.lr=0.005" \
         "config.model_fc.model_params.plot_eval_after_train=false" \
         "config.experiment_data.experiment_name=${fc_model}_${uc_model}_${dataset}" \
-        "config.experiment_data.base_proj_dir=/data8/enver/projects/conformal/dist_bench/" \
+        "config.experiment_data.base_proj_dir=ABSOLUTE_PATH_TO_PROJECT_ROOT" \
         "config.experiment_data.project_name=dist_match" \
         "config.experiment_data.offline=true" \
     > "./$log_dir/$key.log" 2> "./$log_dir/$key.err" &

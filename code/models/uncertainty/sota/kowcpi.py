@@ -86,7 +86,7 @@ def get_optimal_lambda(
     patience: int = 3,
     n_epochs: int = 200,
 ):
-    lbd = nn.Parameter(torch.tensor(1.0))
+    lbd = nn.Parameter(torch.tensor(1.0)) # TODO: ADD NOISE [Optional]
     opt = torch.optim.Adam([lbd], lr)
 
     best_loss = np.inf

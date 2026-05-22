@@ -6,9 +6,7 @@ fc_model="global_lstm"
 
 for gamma in 0.01 0.025 0.05 0.075 0.1
 do
-    # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta" "stock_nflx"
-    # for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind"
-    for dataset in "enbPI_wind"
+    for dataset in "enbPI_electric" "enbPI_solar_atlanta" "enbPI_wind" "stock_meta_5m" "stock_nflx_5m"
     do
         key="${fc_model}_${uc_model}_${dataset}"
         log_dir="./logs/${uc_model}_lstm_${gamma}/"
@@ -22,7 +20,7 @@ do
             "config/dataset=$dataset" \
             "config/evaluation=plot_test.yaml" \
             "config.experiment_data.experiment_name=$key" \
-            "config.experiment_data.base_proj_dir=/data8/enver/projects/conformal/dist_bench/" \
+            "config.experiment_data.base_proj_dir=ABSOLUTE_PATH_TO_PROJECT_ROOT" \
             "config.experiment_data.project_name=dist_match" \
             "config.model_uc.match_method=ks_stat" \
             "config.model_uc.match_threshold=$gamma" \

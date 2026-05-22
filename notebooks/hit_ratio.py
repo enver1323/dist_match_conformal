@@ -1,8 +1,9 @@
+import os
 import sys
 
-sys.path.append("/data8/enver/projects/conformal/dist_bench/code")
+ROOT_PATH = "ABSOLUTE_PATH_TO_PROJECT_ROOT"
+sys.path.append(os.path.join(ROOT_PATH, 'code'))
 
-import os
 import json
 import math
 import multiprocessing
@@ -22,7 +23,7 @@ from models.uncertainty.dist_match.utils import match_ks_stat
 
 TOP_K = 7
 PATCH_LEN = 100
-TREE_DIR = "/data8/enver/projects/conformal/dist_bench/models_save/uc/"
+TREE_DIR = os.path.join(ROOT_PATH, "models_save/uc/")
 DATA_MAP = {
     "Elec": (
         "qrf_ks_stat_error_normal_electricelectricity-normalized_darts-forest|100.pkl",
@@ -91,7 +92,7 @@ def get_qrf(path: str) -> DistMatchQRF:
 
 
 def get_file_dir(data_key: str, table_key: str) -> str:
-    return f"/data8/enver/projects/conformal/dist_bench/outputs/{data_key}/wandb/latest-run/files/media/table/Eval_{table_key}_plots"
+    return os.path.join(ROOT_PATH, f"outputs/{data_key}/wandb/latest-run/files/media/table/Eval_{table_key}_plots")
 
 
 def read_json(path: str) -> pd.DataFrame:
