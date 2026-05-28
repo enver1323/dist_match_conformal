@@ -69,7 +69,7 @@ At α = 0.1 with a Random Forest point predictor, DistMatch attains the target c
 
 ## Install Dependencies 
 ```
-conda env create -f environment.yml
+uv sync
 ```
 
 ## Reproduce Experiments
